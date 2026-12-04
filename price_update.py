@@ -13,6 +13,11 @@ tickers_list = list(dict.fromkeys(t.strip() for t in tickers_list if t.strip()))
 
 FX_PAIRS_TO_EUR = ["USD", "GBP", "DKK", "NOK", "SEK", "CHF"]
 
+# Remove duplicates while keeping order
+tickers_list = list(dict.fromkeys(t.strip() for t in tickers_list if t.strip()))
+
+FX_PAIRS_TO_EUR = ["USD", "GBP", "DKK", "NOK", "SEK", "CHF"]
+
 # --- Rate-limit settings ---------------------------------------------------
 MAX_WORKERS = 3            # few parallel workers
 MIN_REQUEST_INTERVAL = 0.6 # min seconds between ANY two Yahoo requests (global)
@@ -41,16 +46,6 @@ def _is_rate_limit(exc):
     )
 
 
-def _clean_float(val):
-    if val is None:
-        return None
-    try:
-        num = float(val)
-    except (TypeError, ValueError):
-        return None
-    return num if math.isfinite(num) else None
-
-
 def call_with_retry(fn):
     """Run a yfinance call through a global throttle; back off on rate limits."""
     global _next_slot
@@ -75,25 +70,26 @@ def call_with_retry(fn):
 
 
 def get_latest_price(symbol):
-    """Fetch only the latest price for a symbol (used for FX pairs)."""
+    """Fetch only the latest price for a symbol using minimal data."""
     ticker = yf.Ticker(symbol)
 
+    # Primary: 5-day daily history (avoids weekend/holiday empty 1d frames)
     try:
         hist = call_with_retry(lambda: ticker.history(period="5d", auto_adjust=True))
         if hist is not None and not hist.empty and "Close" in hist.columns:
             closes = hist["Close"].dropna()
             if not closes.empty:
-                val = _clean_float(closes.iloc[-1])
-                if val is not None:
-                    return val
+                return float(closes.iloc[-1])
     except RateLimitExhausted:
         raise
     except Exception as e:
         print(f"History fallback for {symbol}: {e}")
 
+    # Secondary fallback: fast_info.last_price
     try:
         last_price = call_with_retry(lambda: ticker.fast_info.get("last_price"))
-        return _clean_float(last_price)
+        if last_price is not None and not (isinstance(last_price, float) and str(last_price) == "nan"):
+            return float(last_price)
     except RateLimitExhausted:
         raise
     except Exception:
@@ -102,63 +98,14 @@ def get_latest_price(symbol):
     return None
 
 
-def get_stock_metrics(symbol):
-    """Fetch latest price, 52-week high, and 52-week low for a stock ticker."""
-    ticker = yf.Ticker(symbol)
-    price = None
-    high_52w = None
-    low_52w = None
-
-    # Primary: 1-year daily history in a single request
-    try:
-        hist = call_with_retry(lambda: ticker.history(period="1y", auto_adjust=True))
-        if hist is not None and not hist.empty:
-            if "Close" in hist.columns:
-                closes = hist["Close"].dropna()
-                if not closes.empty:
-                    price = _clean_float(closes.iloc[-1])
-            if "High" in hist.columns:
-                highs = hist["High"].dropna()
-                if not highs.empty:
-                    high_52w = _clean_float(highs.max())
-            if "Low" in hist.columns:
-                lows = hist["Low"].dropna()
-                if not lows.empty:
-                    low_52w = _clean_float(lows.min())
-    except RateLimitExhausted:
-        raise
-    except Exception as e:
-        print(f"1y history fallback for {symbol}: {e}")
-
-    # Secondary fallback via fast_info for any missing metric
-    if price is None or high_52w is None or low_52w is None:
-        try:
-            fast_info = call_with_retry(lambda: ticker.fast_info)
-            if price is None:
-                price = _clean_float(fast_info.get("last_price"))
-            if high_52w is None:
-                high_52w = _clean_float(fast_info.get("year_high"))
-            if low_52w is None:
-                low_52w = _clean_float(fast_info.get("year_low"))
-        except RateLimitExhausted:
-            raise
-        except Exception:
-            pass
-
-    return {
-        "ticker": symbol,
-        "price": price if price is not None else "N/A",
-        "high_52w": high_52w if high_52w is not None else "N/A",
-        "low_52w": low_52w if low_52w is not None else "N/A",
-    }
-
-
 def fetch_fx_to_eur(ccy):
     """Return how many EUR equal 1 unit of `ccy` (e.g. USD/EUR)."""
+    # Try direct pair first (e.g., USDEUR=X)
     direct = get_latest_price(f"{ccy}EUR=X")
     if direct is not None and direct > 0:
         return round(direct, 6)
 
+    # Standard Yahoo convention is EURXXX=X (units of ccy per 1 EUR) -> invert
     inverse = get_latest_price(f"EUR{ccy}=X")
     if inverse is not None and inverse > 0:
         return round(1.0 / inverse, 6)
@@ -166,9 +113,13 @@ def fetch_fx_to_eur(ccy):
     return "N/A"
 
 
-def fetch_ticker_data(ticker_symbol):
+def fetch_ticker_price(ticker_symbol):
     print(f"Processing {ticker_symbol}...")
-    return get_stock_metrics(ticker_symbol)
+    price = get_latest_price(ticker_symbol)
+    return {
+        "ticker": ticker_symbol,
+        "price": price if price is not None else "N/A",
+    }
 
 
 def run_pass(items, worker_fn):
@@ -204,8 +155,8 @@ def run_with_retries(items, worker_fn, label="items"):
 
 
 if __name__ == "__main__":
-    # 1. Fetch stock prices + 52-week high/low
-    stock_results = run_with_retries(tickers_list, fetch_ticker_data, label="tickers")
+    # 1. Fetch stock prices
+    stock_results = run_with_retries(tickers_list, fetch_ticker_price, label="tickers")
     stocks_data = [stock_results[t] for t in tickers_list if t in stock_results]
 
     # 2. Fetch FX rates (XXX/EUR)
@@ -228,7 +179,5 @@ if __name__ == "__main__":
 
     with open("prices.json", "w") as f:
         json.dump(output_data, f, indent=4)
-
-    print("Successfully wrote latest prices, 52-week ranges, and FX rates to prices.json.")
 
     print("Successfully wrote latest prices and FX rates to prices.json.")
