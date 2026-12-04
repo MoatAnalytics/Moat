@@ -13,11 +13,6 @@ tickers_list = list(dict.fromkeys(t.strip() for t in tickers_list if t.strip()))
 
 FX_PAIRS_TO_EUR = ["USD", "GBP", "DKK", "NOK", "SEK", "CHF"]
 
-# Remove duplicates while keeping order
-tickers_list = list(dict.fromkeys(t.strip() for t in tickers_list if t.strip()))
-
-FX_PAIRS_TO_EUR = ["USD", "GBP", "DKK", "NOK", "SEK", "CHF"]
-
 # --- Rate-limit settings ---------------------------------------------------
 MAX_WORKERS = 3            # few parallel workers
 MIN_REQUEST_INTERVAL = 0.6 # min seconds between ANY two Yahoo requests (global)
@@ -113,12 +108,53 @@ def fetch_fx_to_eur(ccy):
     return "N/A"
 
 
+def get_price_and_52w_range(symbol):
+    """Return (latest_price, 52w_low, 52w_high) from a single 1-year history request."""
+    ticker = yf.Ticker(symbol)
+
+    try:
+        # auto_adjust=False -> raw prices, matching the 52-wk range shown on Yahoo
+        hist = call_with_retry(lambda: ticker.history(period="1y", auto_adjust=False))
+        if hist is not None and not hist.empty:
+            closes = hist["Close"].dropna()
+            highs = hist["High"].dropna()
+            lows = hist["Low"].dropna()
+            if not closes.empty and not highs.empty and not lows.empty:
+                return (
+                    float(closes.iloc[-1]),
+                    float(lows.min()),
+                    float(highs.max()),
+                )
+    except RateLimitExhausted:
+        raise
+    except Exception as e:
+        print(f"1y history failed for {symbol}: {e}")
+
+    # Fallback: latest price + fast_info year range
+    price = get_latest_price(symbol)
+    low = high = None
+    try:
+        fi = call_with_retry(lambda: ticker.fast_info)
+        low, high = fi.get("year_low"), fi.get("year_high")
+    except RateLimitExhausted:
+        raise
+    except Exception:
+        pass
+    return price, low, high
+
+
 def fetch_ticker_price(ticker_symbol):
     print(f"Processing {ticker_symbol}...")
-    price = get_latest_price(ticker_symbol)
+    price, low, high = get_price_and_52w_range(ticker_symbol)
+
+    def fmt(v):
+        return round(float(v), 4) if v is not None else "N/A"
+
     return {
         "ticker": ticker_symbol,
         "price": price if price is not None else "N/A",
+        "52w_low": fmt(low),
+        "52w_high": fmt(high),
     }
 
 
