@@ -143,9 +143,24 @@ def get_price_and_52w_range(symbol):
     return price, low, high
 
 
+def get_market_cap(symbol):
+    """Return market cap (in the stock's listing currency) or None."""
+    ticker = yf.Ticker(symbol)
+    try:
+        cap = call_with_retry(lambda: ticker.fast_info.get("market_cap"))
+        if cap is not None and cap == cap:  # filters out NaN
+            return float(cap)
+    except RateLimitExhausted:
+        raise
+    except Exception as e:
+        print(f"Market cap failed for {symbol}: {e}")
+    return None
+
+
 def fetch_ticker_price(ticker_symbol):
     print(f"Processing {ticker_symbol}...")
     price, low, high = get_price_and_52w_range(ticker_symbol)
+    market_cap = get_market_cap(ticker_symbol)
 
     def fmt(v):
         return round(float(v), 4) if v is not None else "N/A"
@@ -155,6 +170,7 @@ def fetch_ticker_price(ticker_symbol):
         "price": price if price is not None else "N/A",
         "52w_low": fmt(low),
         "52w_high": fmt(high),
+        "market_cap": round(market_cap) if market_cap is not None else "N/A",
     }
 
 
