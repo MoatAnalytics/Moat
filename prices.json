@@ -1,55 +1,41 @@
 {
-    "last_updated": "2026-12-04 15:31 UTC",
+    "last_updated": "2026-12-04 15:43 UTC",
     "fx_rates": {
-        "USD/EUR": "N/A",
-        "GBP/EUR": "N/A",
-        "DKK/EUR": "N/A",
-        "NOK/EUR": "N/A",
-        "SEK/EUR": "N/A",
-        "CHF/EUR": "N/A"
+        "USD/EUR": 0.9228,
+        "GBP/EUR": 1.1989,
+        "DKK/EUR": 0.13368,
+        "NOK/EUR": 0.09293,
+        "SEK/EUR": 0.08852,
+        "CHF/EUR": 1.0841
     },
     "stocks": [
         {
             "ticker": "NOW",
-            "price": "N/A",
-            "high_52w": "N/A",
-            "low_52w": "N/A"
+            "price": 88.62999725341797
         },
         {
             "ticker": "TDG",
-            "price": "N/A",
-            "high_52w": "N/A",
-            "low_52w": "N/A"
+            "price": 1229.9798583984375
         },
         {
             "ticker": "VEEV",
-            "price": "N/A",
-            "high_52w": "N/A",
-            "low_52w": "N/A"
+            "price": 272.8399963378906
         },
         {
             "ticker": "CRM",
-            "price": "N/A",
-            "high_52w": "N/A",
-            "low_52w": "N/A"
+            "price": 187.48500061035156
         },
         {
             "ticker": "LSS.PA",
-            "price": "N/A",
-            "high_52w": "N/A",
-            "low_52w": "N/A"
+            "price": 20.149999618530273
         },
         {
             "ticker": "DUOL",
-            "price": "N/A",
-            "high_52w": "N/A",
-            "low_52w": "N/A"
+            "price": 166.6300048828125
         },
         {
             "ticker": "NFLX",
-            "price": "N/A",
-            "high_52w": "N/A",
-            "low_52w": "N/A"
+            "price": 59.56999969482422
         }
     ]
 }
