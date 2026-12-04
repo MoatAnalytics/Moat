@@ -147,7 +147,7 @@ def get_market_cap(symbol):
     """Return market cap (in the stock's listing currency) or None."""
     ticker = yf.Ticker(symbol)
     try:
-        cap = call_with_retry(lambda: ticker.fast_info.get("market_cap"))
+        cap = call_with_retry(lambda: ticker.info.get("marketCap"))
         if cap is not None and cap == cap:  # filters out NaN
             return float(cap)
     except RateLimitExhausted:
