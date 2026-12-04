@@ -1,5 +1,5 @@
 {
-    "last_updated": "2026-12-04 15:27 UTC",
+    "last_updated": "2026-12-04 15:31 UTC",
     "fx_rates": {
         "USD/EUR": "N/A",
         "GBP/EUR": "N/A",
@@ -10,49 +10,43 @@
     },
     "stocks": [
         {
-            "ticker": "NTG.OL",
+            "ticker": "NOW",
             "price": "N/A",
             "high_52w": "N/A",
             "low_52w": "N/A"
         },
         {
-            "ticker": "HPUR.OL",
+            "ticker": "TDG",
             "price": "N/A",
             "high_52w": "N/A",
             "low_52w": "N/A"
         },
         {
-            "ticker": "NOM.OL",
+            "ticker": "VEEV",
             "price": "N/A",
             "high_52w": "N/A",
             "low_52w": "N/A"
         },
         {
-            "ticker": "DSRT.OL",
+            "ticker": "CRM",
             "price": "N/A",
             "high_52w": "N/A",
             "low_52w": "N/A"
         },
         {
-            "ticker": "OCEAN.OL",
+            "ticker": "LSS.PA",
             "price": "N/A",
             "high_52w": "N/A",
             "low_52w": "N/A"
         },
         {
-            "ticker": "2020.OL",
+            "ticker": "DUOL",
             "price": "N/A",
             "high_52w": "N/A",
             "low_52w": "N/A"
         },
         {
-            "ticker": "TECH.OL",
-            "price": "N/A",
-            "high_52w": "N/A",
-            "low_52w": "N/A"
-        },
-        {
-            "ticker": "OBSRV.OL",
+            "ticker": "NFLX",
             "price": "N/A",
             "high_52w": "N/A",
             "low_52w": "N/A"
