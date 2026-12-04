@@ -6,7 +6,7 @@ import threading
 import time
 import yfinance as yf
 
-tickers_list = ["NTG.OL","HPUR.OL","NOM.OL","DSRT.OL","OCEAN.OL","2020.OL","TECH.OL","OBSRV.OL"]
+tickers_list = ["NOW","TDG","VEEV","CRM","LSS.PA","DUOL","NFLX"]
 
 # Remove duplicates while keeping order
 tickers_list = list(dict.fromkeys(t.strip() for t in tickers_list if t.strip()))
