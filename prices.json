@@ -1,55 +1,62 @@
 {
-    "last_updated": "2026-12-04 15:58 UTC",
+    "last_updated": "2026-12-04 16:05 UTC",
     "fx_rates": {
         "USD/EUR": 0.9221,
-        "GBP/EUR": 1.1986,
-        "DKK/EUR": 0.13369,
+        "GBP/EUR": 1.1988,
+        "DKK/EUR": 0.13368,
         "NOK/EUR": 0.0929,
-        "SEK/EUR": 0.08856,
-        "CHF/EUR": 1.0838
+        "SEK/EUR": 0.0885,
+        "CHF/EUR": 1.0839
     },
     "stocks": [
         {
             "ticker": "NOW",
-            "price": 87.91500091552734,
+            "price": 87.75630187988281,
             "52w_low": 81.24,
-            "52w_high": 175.0
+            "52w_high": 175.0,
+            "market_cap": "N/A"
         },
         {
             "ticker": "TDG",
-            "price": 1229.469970703125,
+            "price": 1225.31005859375,
             "52w_low": 1071.25,
-            "52w_high": 1463.03
+            "52w_high": 1463.03,
+            "market_cap": "N/A"
         },
         {
             "ticker": "VEEV",
-            "price": 272.32000732421875,
+            "price": 271.1499938964844,
             "52w_low": 148.05,
-            "52w_high": 325.99
+            "52w_high": 325.99,
+            "market_cap": "N/A"
         },
         {
             "ticker": "CRM",
-            "price": 187.19590759277344,
+            "price": 187.0850067138672,
             "52w_low": 146.32,
-            "52w_high": 269.11
+            "52w_high": 269.11,
+            "market_cap": "N/A"
         },
         {
             "ticker": "LSS.PA",
             "price": 20.149999618530273,
             "52w_low": 15.02,
-            "52w_high": 25.5
+            "52w_high": 25.5,
+            "market_cap": "N/A"
         },
         {
             "ticker": "DUOL",
-            "price": 166.76499938964844,
+            "price": 165.9499969482422,
             "52w_low": 87.89,
-            "52w_high": 213.37
+            "52w_high": 213.37,
+            "market_cap": "N/A"
         },
         {
             "ticker": "NFLX",
-            "price": 59.529998779296875,
+            "price": 59.525001525878906,
             "52w_low": 56.56,
-            "52w_high": 108.95
+            "52w_high": 108.95,
+            "market_cap": "N/A"
         }
     ]
 }
